@@ -1,0 +1,154 @@
+/* ============================================================
+   APA ÁLBUM — Página de Sobres 3D y Canje de Códigos
+   sobres.css
+   ============================================================ */
+
+.page-sobres {
+  padding: 24px 0 48px;
+}
+
+.sobres-container {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.page-eyebrow-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-eyebrow-bar p {
+  color: #6f899b;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.page-eyebrow-bar p span {
+  color: #c8dae4;
+}
+
+.live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #9bb4c3;
+}
+
+.live-indicator i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6ee09c;
+  display: inline-block;
+}
+
+/* ── Redeem Code Card ────────────────────────────────────── */
+.redeem-section {
+  margin-top: 28px;
+}
+
+.redeem-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 22px 26px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(16, 44, 60, 0.9), rgba(9, 27, 40, 0.95));
+  border: 1px solid var(--border-subtle);
+}
+
+.redeem-copy {
+  max-width: 540px;
+}
+
+.redeem-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  margin: 4px 0 6px;
+}
+
+.redeem-desc {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.redeem-demo-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--celeste);
+}
+
+.redeem-demo-hint code {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(158, 216, 238, 0.15);
+  border: 1px solid rgba(158, 216, 238, 0.3);
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.redeem-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.redeem-input {
+  width: 190px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Confetti */
+.confetti-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2500;
+  overflow: hidden;
+}
+
+.confetto {
+  position: fixed;
+  top: -12px;
+  left: var(--x);
+  border-radius: 2px;
+  animation: confetti-fall var(--duration) ease-in var(--delay) forwards;
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translateY(105vh) rotate(var(--rotation));
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .sobres-container {
+    padding: 0 14px;
+  }
+  .redeem-card {
+    padding: 18px;
+  }
+  .redeem-input-row {
+    width: 100%;
+  }
+  .redeem-input {
+    flex: 1;
+  }
+}

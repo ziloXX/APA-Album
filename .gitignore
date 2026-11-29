@@ -1,0 +1,25 @@
+# Logs & temp files
+logs
+*.log
+npm-debug.log*
+*.local
+
+# Build & dependencies
+node_modules
+dist
+dist-ssr
+
+# Secrets & local config
+.env
+.env.*
+!.env.example
+
+# IDE & OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+
+# Firebase & deploy scratch
+.firebase/
+deploy.ps1

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#061722" />
+  <title>APA Álbum 3D — Colección WCOP 2026</title>
+  <meta name="description" content="Álbum digital interactivo de figuritas 3D para la comunidad APA (Three.js, Vite y Firebase). Abrí sobres en 3D, inspeccioná los 5 acabados, intercambiá repetidas y competí en el ranking." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/main.css" />
+  <link rel="stylesheet" href="./css/album.css" />
+  <link rel="stylesheet" href="./css/sobres.css" />
+  <link rel="stylesheet" href="./css/tradeos.css" />
+  <link rel="stylesheet" href="./css/visual.css" />
+</head>
+<body>
+  <!-- Navegación principal -->
+  <nav id="main-nav" class="navbar hidden">
+    <div class="nav-container">
+      <a href="#sobres" class="nav-brand" data-page="sobres" aria-label="APA Álbum inicio">
+        <img src="./assets/logo.png" alt="Team Argentina APA" class="nav-logo-img" />
+        <span class="nav-brand-text">
+          <strong>APA ÁLBUM</strong>
+          <small>WCOP 2026 · PAUANINI</small>
+        </span>
+      </a>
+
+      <div class="nav-links" role="navigation" aria-label="Secciones principales">
+        <button type="button" class="nav-link active" data-page="sobres">Sobres 3D</button>
+        <button type="button" class="nav-link" data-page="album">Álbum</button>
+        <button type="button" class="nav-link" data-page="tradeos">Tradeos</button>
+        <button type="button" class="nav-link" data-page="leaderboard">Ranking</button>
+      </div>
+
+      <div class="nav-user">
+        <div id="nav-demo-pill" class="nav-demo-pill hidden">
+          <span class="demo-dot" aria-hidden="true"></span>
+          <span>DEMO</span>
+          <button type="button" id="btn-reset-demo" class="nav-reset-btn" title="Restablecer colección inicial de prueba">Reiniciar</button>
+        </div>
+        <span id="nav-username" class="nav-username">Visitante</span>
+        <span id="nav-progress" class="nav-progress-badge">0 / 68</span>
+        <button type="button" id="btn-logout" class="btn btn-sm btn-outline hidden">Salir</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ====== AUTH PAGE (solo visible cuando Firebase está configurado en prod) ====== -->
+  <section id="page-auth" class="page page-auth hidden">
+    <div class="auth-container">
+      <div class="auth-header">
+        <img src="./assets/logo.png" alt="Team Argentina" class="auth-logo" />
+        <div class="auth-subtitle-banner"><span>WCOP 2026</span></div>
+        <p class="auth-tagline">Álbum Digital de Figuritas 3D</p>
+      </div>
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-tab="login">Iniciar Sesión</button>
+          <button type="button" class="auth-tab" data-tab="register">Registrarse</button>
+        </div>
+        <form id="form-login" class="auth-form">
+          <div class="form-group">
+            <label for="login-username">Usuario</label>
+            <input type="text" id="login-username" placeholder="Tu nick" required minlength="3" maxlength="20" autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Contraseña</label>
+            <input type="password" id="login-password" placeholder="••••••" required minlength="6" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-full" id="btn-login">
+            <span class="btn-text">Entrar</span>
+            <span class="btn-loader hidden"></span>
+          </button>
+          <p id="login-error" class="form-error hidden"></p>
+        </form>
+        <form id="form-register" class="auth-form hidden">
+          <div class="form-group">
+            <label for="register-username">Nombre de usuario</label>
+            <input type="text" id="register-username" placeholder="Tu nick (ej: ziloXX)" required minlength="3" maxlength="20" autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="register-password">Contraseña</label>
+            <input type="password" id="register-password" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn btn-accent btn-lg btn-full" id="btn-register">
+            <span class="btn-text">Crear Cuenta</span>
+            <span class="btn-loader hidden"></span>
+          </button>
+          <p id="register-error" class="form-error hidden"></p>
+        </form>
+      </div>
+      <p class="auth-footer">Asociación de Pokémon Argentina · PAUANINI®</p>
+    </div>
+  </section>
+
+  <!-- ====== SOBRES 3D PAGE ====== -->
+  <section id="page-sobres" class="page page-sobres hidden">
+    <div class="sobres-container">
+      <div class="page-eyebrow-bar">
+        <p>SOBRES 3D &nbsp;/&nbsp; <span>EXPERIENCIA INTERACTIVA</span></p>
+        <span class="live-indicator"><i></i> Render WebGL en tiempo real</span>
+      </div>
+
+      <!-- Host de la experiencia 3D (Three.js pack & reveal grid) -->
+      <div id="envelope-container" class="envelope-container"></div>
+
+      <!-- Vitrina interactiva de los 5 acabados -->
+      <section id="finishes-showcase" class="finishes-showcase" aria-labelledby="finishes-heading">
+        <div class="v-section-heading">
+          <div>
+            <h2 id="finishes-heading">Explorá los 5 acabados en 3D</h2>
+            <p>Hacé clic sobre cualquier figurita para abrir el visor interactivo y girarla.</p>
+          </div>
+        </div>
+        <div class="v-finishes">
+          <button type="button" class="v-finish" data-sticker="4" data-rarity="comun">
+            <img src="./assets/stickers/enzonana.jpg" alt="Enzonana" loading="lazy" />
+            <span>
+              <small>01 / PLANTEL ACTUAL</small>
+              <strong>Satinada</strong>
+              <i>Ver en 3D ↗</i>
+            </span>
+          </button>
+          <button type="button" class="v-finish" data-sticker="48" data-rarity="era">
+            <img src="./assets/stickers/alenpa.jpg" alt="Alenpa" loading="lazy" />
+            <span>
+              <small>02 / GENERACIONES</small>
+              <strong>Edición Histórica</strong>
+              <i>Ver en 3D ↗</i>
+            </span>
+          </button>
+          <button type="button" class="v-finish" data-sticker="27" data-rarity="rara">
+            <img src="./assets/stickers/wcop_2025_2026.jpg" alt="WCOP 2025 y 2026" loading="lazy" />
+            <span>
+              <small>03 / LOGOS PATRIOS</small>
+              <strong>Escudo Foil</strong>
+              <i>Ver en 3D ↗</i>
+            </span>
+          </button>
+          <button type="button" class="v-finish" data-sticker="1" data-rarity="super_rara">
+            <img src="./assets/stickers/hsbt.jpg" alt="HSBT" loading="lazy" />
+            <span>
+              <small>04 / CAPITANES</small>
+              <strong>Holográfica</strong>
+              <i>Ver en 3D ↗</i>
+            </span>
+          </button>
+          <button type="button" class="v-finish" data-sticker="13" data-rarity="ultra_rara">
+            <img src="./assets/stickers/justfranco.jpg" alt="JustFranco" loading="lazy" />
+            <span>
+              <small>05 / GOLDEN BALLER</small>
+              <strong>Edición Dorada</strong>
+              <i>Ver en 3D ↗</i>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Canje de códigos -->
+      <div class="redeem-section">
+        <div class="redeem-card">
+          <div class="redeem-copy">
+            <span class="v-eyebrow">SOBRE DE REGALO</span>
+            <h3 class="redeem-title">Canjear Código de Victoria</h3>
+            <p class="redeem-desc">¿Argentina ganó un game en WCOP? Ingresá el código oficial para desbloquear un sobre extra.</p>
+            <p id="redeem-demo-hint" class="redeem-demo-hint hidden">
+              Código de prueba en esta demo: <code>WCOP26</code>
+            </p>
+          </div>
+          <div class="redeem-input-row">
+            <input type="text" id="redeem-code-input" class="redeem-input" placeholder="Ej: WCOP26" maxlength="20" autocomplete="off" spellcheck="false" />
+            <button type="button" id="btn-redeem-code" class="btn btn-accent">
+              <span class="btn-text">Canjear</span>
+              <span class="btn-loader hidden"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="confetti-container" class="confetti-container"></div>
+    </div>
+  </section>
+
+  <!-- ====== ÁLBUM PAGE ====== -->
+  <section id="page-album" class="page page-album hidden">
+    <div class="album-container">
+      <div id="album-back-bar" class="album-back-bar hidden">
+        <button type="button" id="btn-back-leaderboard" class="btn btn-sm btn-outline">← Volver al Ranking</button>
+        <span>Modo lectura · Inspeccionando colección de otro jugador</span>
+      </div>
+
+      <div class="album-header">
+        <div class="album-header__logos">
+          <img src="./assets/wcop-logo.png" alt="WCOP 2026" class="album-logo-wcop" />
+          <div class="album-header__center">
+            <span class="album-header__eyebrow">COLECCIÓN OFICIAL PAUANINI®</span>
+            <h1 class="album-header__title">Álbum de<br />Figuritas</h1>
+          </div>
+          <img src="./assets/logo.png" alt="Team Argentina" class="album-logo-team" />
+        </div>
+      </div>
+
+      <div class="album-progress">
+        <div class="album-progress__meta">
+          <div class="album-progress__counter"><span id="progress-count">0</span> / <span id="progress-total">68</span> pegadas</div>
+          <div class="album-progress__pct" id="progress-pct">0%</div>
+        </div>
+        <div class="album-progress__bar">
+          <div class="album-progress__fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Barra de filtros, pegado rápido y atajos -->
+      <div class="album-toolbar">
+        <div class="album-filters" role="group" aria-label="Filtrar figuritas">
+          <button type="button" class="album-filter-btn active" data-filter="all">Todas <span class="filter-count">68</span></button>
+          <button type="button" class="album-filter-btn" data-filter="pasted">Pegadas <span class="filter-count">0</span></button>
+          <button type="button" class="album-filter-btn" data-filter="ready">Para pegar <span class="filter-count">0</span></button>
+          <button type="button" class="album-filter-btn" data-filter="missing">Faltantes <span class="filter-count">68</span></button>
+        </div>
+        <button type="button" id="btn-paste-ready" class="btn btn-accent btn-sm" hidden>Pegar disponibles ↗</button>
+      </div>
+
+      <div class="album-jump-bar" aria-label="Saltar a sección">
+        <button type="button" class="album-cat-pill" data-target="sec-top">Capitanes &amp; Extras</button>
+        <button type="button" class="album-cat-pill" data-target="sec-titulares">Titulares</button>
+        <button type="button" class="album-cat-pill" data-target="sec-suplentes">Suplentes</button>
+        <button type="button" class="album-cat-pill" data-target="sec-patrio">Logos Patrios</button>
+        <button type="button" class="album-cat-pill" data-target="sec-netbattle">Net Battle</button>
+        <button type="button" class="album-cat-pill" data-target="sec-pandora">Pandora</button>
+        <button type="button" class="album-cat-pill" data-target="sec-smogon">Smogon</button>
+        <button type="button" class="album-cat-pill" data-target="sec-picardias">Picardías</button>
+      </div>
+
+      <p id="album-empty-filter" class="album-empty-filter hidden">
+        No hay figuritas que coincidan con este filtro todavía.
+      </p>
+
+      <!-- Sección superior destacada -->
+      <div id="sec-top" class="album-section">
+        <div class="top-banners-container">
+          <div class="section-banner banner-raichy"><span>RAICHY</span></div>
+          <div class="section-banner banner-capitanes"><span>CAPITANES</span></div>
+          <div class="section-banner banner-ecat"><span>ECAT</span></div>
+        </div>
+        <div class="sticker-grid sticker-grid--top-row" id="grid-top-row"></div>
+      </div>
+
+      <div id="sec-titulares" class="album-section">
+        <div class="section-banner"><span>TITULARES</span></div>
+        <div class="sticker-grid sticker-grid--titulares" id="grid-titulares"></div>
+      </div>
+
+      <div id="sec-suplentes" class="album-section">
+        <div class="section-banner"><span>SUPLENTES</span></div>
+        <div class="sticker-grid sticker-grid--suplentes" id="grid-suplentes"></div>
+      </div>
+
+      <div id="sec-patrio" class="album-section">
+        <div class="section-banner"><span>LOGOS PATRIOS</span></div>
+        <div class="sticker-grid sticker-grid--patrio" id="grid-patrio"></div>
+      </div>
+
+      <div id="sec-netbattle" class="album-section">
+        <div class="section-banner"><span>NET BATTLE ERA</span></div>
+        <div class="sticker-grid sticker-grid--netbattle" id="grid-netbattle"></div>
+      </div>
+
+      <div id="sec-pandora" class="album-section">
+        <div class="section-banner"><span>PANDORA ERA (2014–2016)</span></div>
+        <div class="sticker-grid sticker-grid--pandora" id="grid-pandora"></div>
+      </div>
+
+      <div id="sec-smogon" class="album-section">
+        <div class="section-banner"><span>SMOGON ERA (2019–2025)</span></div>
+        <div class="sticker-grid sticker-grid--smogon" id="grid-smogon"></div>
+      </div>
+
+      <div id="sec-picardias" class="album-section">
+        <div class="section-banner"><span>PICARDÍAS</span></div>
+        <div class="sticker-grid sticker-grid--picardias" id="grid-picardias"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== TRADEOS PAGE ====== -->
+  <section id="page-tradeos" class="page page-tradeos hidden">
+    <div class="tradeos-container">
+      <div class="page-header-block">
+        <span class="v-eyebrow">INTERCAMBIO &amp; FUSIÓN</span>
+        <h2 class="tradeos-title">Centro de Tradeos y Licuadora</h2>
+        <p class="tradeos-subtitle">Usá tus repetidas disponibles para intercambiar con la comunidad o fusionar 3 figuritas por una nueva.</p>
+      </div>
+
+      <div class="trades-layout centered">
+        <!-- Inventario disponible -->
+        <div class="repeated-carousel-section collector-panel">
+          <div class="panel-heading-row">
+            <h3 class="section-title">Mis Repetidas Disponibles</h3>
+            <span class="panel-hint">Tocá cualquiera para inspeccionarla en 3D</span>
+          </div>
+          <div class="carousel-container">
+            <button type="button" class="carousel-btn prev-btn" id="btn-repeated-prev" aria-label="Desplazar izquierda">‹</button>
+            <div id="my-repeated-carousel" class="repeated-carousel"></div>
+            <button type="button" class="carousel-btn next-btn" id="btn-repeated-next" aria-label="Desplazar derecha">›</button>
+          </div>
+          <p id="no-repeated" class="empty-state hidden">No tenés copias repetidas disponibles en tu inventario.</p>
+        </div>
+
+        <!-- Licuadora de Repetidas -->
+        <div class="blender-section collector-panel">
+          <div class="panel-heading-row">
+            <h3 class="section-title">⚡ Licuadora de Repetidas</h3>
+            <span class="panel-hint">Receta especial: 2× JUSTFRANCO te deja elegir cualquier figurita</span>
+          </div>
+          <p class="blender-desc">
+            Combiná 3 copias repetidas para generar una figurita nueva. Las probabilidades escalan según la rareza de tus ingredientes.
+          </p>
+          <div class="blender-slots" id="blender-slots-container">
+            <div class="blender-slot empty" id="blender-slot-0" data-slot-index="0">
+              <div class="blender-slot-plus">+</div>
+              <div class="blender-slot-text">Agregar</div>
+            </div>
+            <div class="blender-slot empty" id="blender-slot-1" data-slot-index="1">
+              <div class="blender-slot-plus">+</div>
+              <div class="blender-slot-text">Agregar</div>
+            </div>
+            <div class="blender-slot empty" id="blender-slot-2" data-slot-index="2">
+              <div class="blender-slot-plus">+</div>
+              <div class="blender-slot-text">Agregar</div>
+            </div>
+          </div>
+          <div id="blender-odds" class="blender-odds"></div>
+          <button type="button" id="btn-blend" class="btn btn-accent btn-lg" disabled>
+            ⚡ LICUAR FIGURITAS ⚡
+          </button>
+        </div>
+
+        <!-- Bloqueo Aduana (solo aplica en Firebase producción) -->
+        <div id="trade-lock-card" class="trade-lock-card hidden">
+          <div class="trade-lock-header">
+            <h3 class="trade-lock-title">CONTROL PREVENTIVO DE ADUANA</h3>
+          </div>
+          <div class="trade-lock-body">
+            <p class="trade-lock-lore">
+              Tu cuenta superó el límite de intercambios en 48 horas y quedó pausada preventivamente por 24 horas.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tablón de intercambios -->
+        <div class="intercambios-section collector-panel">
+          <div class="panel-heading-row">
+            <div>
+              <h3 class="section-title">Intercambios Activos</h3>
+              <span class="panel-hint">Los intercambios listos para aceptar con tu inventario aparecen destacados</span>
+            </div>
+            <button type="button" id="btn-create-trade" class="btn btn-accent">
+              + Publicar intercambio
+            </button>
+          </div>
+          <p id="no-trades" class="empty-state hidden">No hay intercambios activos en este momento.</p>
+          <div id="all-trades" class="trades-grid"></div>
+        </div>
+
+        <!-- Historial de tradeos -->
+        <div class="completed-trades-section collector-panel">
+          <div class="panel-heading-row">
+            <h3 class="section-title">Historial de Tradeos Realizados</h3>
+            <span class="panel-hint">Registro público de intercambios completados</span>
+          </div>
+          <div class="completed-trades-card">
+            <div class="table-responsive">
+              <table class="completed-trades-table">
+                <thead>
+                  <tr>
+                    <th>Coleccionista</th>
+                    <th>Entregó</th>
+                    <th></th>
+                    <th>Recibió</th>
+                    <th>Aceptado por</th>
+                    <th>Fecha</th>
+                  </tr>
+                </thead>
+                <tbody id="completed-trades-tbody"></tbody>
+              </table>
+            </div>
+            <div id="completed-trades-empty" class="empty-state hidden">No se realizaron intercambios aún.</div>
+            <div id="completed-trades-pagination" class="completed-trades-pagination hidden">
+              <button type="button" id="btn-prev-completed" class="btn btn-sm btn-outline" disabled>‹ Anterior</button>
+              <span id="completed-page-indicator" class="page-indicator">Página 1</span>
+              <button type="button" id="btn-next-completed" class="btn btn-sm btn-outline">Siguiente ›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal crear trade -->
+      <div id="trade-modal" class="modal-overlay hidden">
+        <div class="modal-content trade-modal-content">
+          <button type="button" class="modal-close" id="btn-close-trade-modal" aria-label="Cerrar">×</button>
+          <h3 class="modal-title">Nuevo Intercambio</h3>
+          <div class="trade-form">
+            <div class="trade-form__column">
+              <h4 class="trade-form__column-title">Ofrezco (repetida)</h4>
+              <div id="trade-offer-slot" class="trade-slot empty"><span class="slot-text">Toca para elegir</span></div>
+            </div>
+            <div class="trade-arrow-container" aria-hidden="true">⇄</div>
+            <div class="trade-form__column">
+              <h4 class="trade-form__column-title">Busco</h4>
+              <div id="trade-request-slot" class="trade-slot empty"><span class="slot-text">Toca para elegir</span></div>
+            </div>
+          </div>
+          <button type="button" id="btn-submit-trade" class="btn btn-accent btn-lg btn-full" disabled>
+            Publicar Intercambio
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal selector de figuritas -->
+      <div id="sticker-picker-modal" class="modal-overlay hidden" style="z-index: 2000;">
+        <div class="modal-content picker-modal-content">
+          <button type="button" class="modal-close" id="btn-close-picker-modal" aria-label="Cerrar">×</button>
+          <h3 class="modal-title" id="picker-title">Seleccionar Figurita</h3>
+          <div id="picker-grid" class="picker-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== RANKING / LEADERBOARD PAGE ====== -->
+  <section id="page-leaderboard" class="page page-leaderboard hidden">
+    <div class="leaderboard-container">
+      <div class="page-header-block">
+        <span class="v-eyebrow">CLASIFICACIÓN DE LA COMUNIDAD</span>
+        <h2 class="leaderboard-title">Ranking de Coleccionistas</h2>
+        <p class="leaderboard-subtitle">Progreso en vivo sobre las 68 figuritas del álbum. Entrá a ver cualquier colección pública.</p>
+      </div>
+
+      <div id="leaderboard-podium" class="podium-grid"></div>
+
+      <div class="leaderboard-card collector-panel">
+        <div class="table-responsive">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Coleccionista</th>
+                <th>Progreso</th>
+                <th>Álbum</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>ASOCIACIÓN DE POKÉMON ARGENTINA · WCOP 2026</span>
+    <span>Three.js 3D · Colección digital PAUANINI®</span>
+  </footer>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

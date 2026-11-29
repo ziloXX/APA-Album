@@ -1,0 +1,439 @@
+/* ============================================================
+   APA ÁLBUM — Binder Oscuro Coleccionable, Filtros y Sticker Cards
+   album.css
+   ============================================================ */
+
+.page-album {
+  padding: 28px 16px 56px;
+}
+
+.album-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  background: radial-gradient(rgba(158, 216, 238, 0.06) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(180deg, #0b2232 0%, #081a27 100%);
+  border: 1px solid rgba(158, 216, 238, 0.2);
+  border-radius: 16px;
+  padding: 28px 28px 40px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  position: relative;
+}
+
+.album-back-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-sm);
+  background: rgba(158, 216, 238, 0.09);
+  border: 1px solid var(--border-strong);
+  font-size: 12px;
+  color: var(--celeste);
+}
+
+/* ── Header ──────────────────────────────────────────────── */
+.album-header {
+  text-align: center;
+  padding: 12px 0 24px;
+}
+
+.album-header__logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.album-logo-wcop,
+.album-logo-team {
+  height: 76px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+}
+
+.album-header__eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.album-header__title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4.4vw, 52px);
+  font-weight: 700;
+  line-height: 0.96;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.album-viewing-name {
+  color: var(--celeste);
+  font-size: 0.8em;
+}
+
+/* ── Progress ────────────────────────────────────────────── */
+.album-progress {
+  max-width: 720px;
+  margin: 0 auto 24px;
+}
+
+.album-progress__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.album-progress__counter {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.album-progress__pct {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gold);
+}
+
+.album-progress__bar {
+  height: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  border: 1px solid rgba(158, 216, 238, 0.14);
+}
+
+.album-progress__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--celeste), var(--gold));
+  border-radius: var(--radius-full);
+  transition: width 0.4s ease;
+}
+
+/* ── Toolbar & Jump Bar ──────────────────────────────────── */
+.album-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: rgba(5, 17, 25, 0.55);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.album-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.album-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.16s;
+}
+
+.album-filter-btn:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.album-filter-btn.active {
+  background: rgba(158, 216, 238, 0.15);
+  border-color: var(--celeste);
+  color: var(--ink);
+}
+
+.filter-count {
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+}
+
+.album-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.album-cat-pill {
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  transition: color 0.16s, border-color 0.16s;
+}
+
+.album-cat-pill:hover {
+  color: var(--celeste);
+  border-color: var(--border-strong);
+}
+
+.album-empty-filter {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ── Section Banners ─────────────────────────────────────── */
+.album-section {
+  margin-bottom: 34px;
+  scroll-margin-top: 84px;
+}
+
+.section-banner {
+  text-align: center;
+  margin: 0 0 18px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, rgba(16, 61, 88, 0.9), rgba(24, 83, 117, 0.9), rgba(16, 61, 88, 0.9));
+  border: 1px solid rgba(158, 216, 238, 0.25);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+}
+
+/* Top staggered row: Raichy | Capitanes (3) | ECAT */
+.top-banners-container {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
+  margin-bottom: 14px;
+  align-items: end;
+}
+
+.top-banners-container .section-banner {
+  margin: 0;
+  font-size: 18px;
+  padding: 9px 10px;
+}
+
+.banner-raichy {
+  grid-column: 1 / 2;
+  transform: translateY(20px);
+}
+
+.banner-capitanes {
+  grid-column: 2 / 5;
+  border-color: rgba(224, 202, 151, 0.4);
+  color: var(--gold);
+}
+
+.banner-ecat {
+  grid-column: 5 / 6;
+  transform: translateY(20px);
+}
+
+/* ── Grids ───────────────────────────────────────────────── */
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  justify-items: center;
+}
+
+.sticker-grid--top-row:not(.sticker-grid--filtered) > div:nth-child(1),
+.sticker-grid--top-row:not(.sticker-grid--filtered) > div:nth-child(5) {
+  margin-top: 20px;
+}
+
+/* ── Sticker Cards ───────────────────────────────────────── */
+.sticker-slot {
+  width: 100%;
+  max-width: 175px;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  overflow: hidden;
+}
+
+.sticker-slot:hover {
+  transform: translateY(-5px) scale(1.02);
+  z-index: 2;
+}
+
+.sticker-slot--empty {
+  border: 1.5px dashed rgba(158, 216, 238, 0.24);
+  background: rgba(4, 15, 24, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.sticker-slot--empty:hover {
+  border-color: rgba(158, 216, 238, 0.52);
+  background: rgba(12, 34, 50, 0.65);
+}
+
+.sticker-slot__num {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(158, 216, 238, 0.45);
+}
+
+.sticker-slot__placeholder {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(158, 216, 238, 0.08);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  color: rgba(158, 216, 238, 0.32);
+}
+
+.sticker-slot__name {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8ca7b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+
+.sticker-slot--filled {
+  border: 2px solid rgba(158, 216, 238, 0.35);
+  background: #0a1f2e;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.sticker-slot--filled[data-rarity='rara'] {
+  border-color: rgba(116, 172, 223, 0.65);
+}
+
+.sticker-slot--filled[data-rarity='super_rara'] {
+  border-color: rgba(168, 155, 255, 0.72);
+  box-shadow: 0 8px 22px rgba(130, 114, 240, 0.25);
+}
+
+.sticker-slot--filled[data-rarity='ultra_rara'] {
+  border-color: rgba(224, 202, 151, 0.88);
+  box-shadow: 0 8px 26px rgba(224, 192, 119, 0.3);
+}
+
+.sticker-slot--filled img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sticker-slot--ready {
+  border-color: var(--gold-strong);
+  box-shadow: 0 0 0 2px rgba(224, 202, 151, 0.3), 0 10px 24px rgba(0, 0, 0, 0.45);
+  filter: saturate(0.88) brightness(0.92);
+}
+
+.sticker-slot--ready:hover {
+  filter: saturate(1.05) brightness(1);
+}
+
+/* Badges */
+.badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+
+.badge-ready {
+  background: var(--gold-strong);
+  color: #0d212f;
+}
+
+.badge-count {
+  background: rgba(6, 23, 34, 0.88);
+  border: 1px solid var(--celeste);
+  color: var(--celeste);
+}
+
+.badge-new {
+  background: var(--success);
+  color: #062114;
+}
+
+.badge-repeated {
+  background: rgba(242, 190, 92, 0.92);
+  color: #1f1705;
+}
+
+.sticker-slot--pasting {
+  animation: paste-pop 0.55s ease;
+}
+
+@keyframes paste-pop {
+  0% { transform: scale(1.1); }
+  50% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 900px) {
+  .sticker-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .top-banners-container {
+    display: none;
+  }
+  .sticker-grid--top-row:not(.sticker-grid--filtered) > div:nth-child(1),
+  .sticker-grid--top-row:not(.sticker-grid--filtered) > div:nth-child(5) {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .album-container {
+    padding: 18px 14px 28px;
+  }
+  .album-logo-wcop,
+  .album-logo-team {
+    height: 48px;
+  }
+  .sticker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
