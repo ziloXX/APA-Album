@@ -95,6 +95,9 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
 }
 
 async function packArtwork() {
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    await document.fonts.ready.catch(() => {});
+  }
   const logo = await loadImage(assetUrl('assets/logo.png'));
   return canvasTexture((ctx, w, h) => {
     // Deep matte-navy base gradient
@@ -194,8 +197,8 @@ async function packArtwork() {
     drawRoundedRect(ctx, w / 2 - 98, 902, 196, 40, 6);
     ctx.fill();
     ctx.fillStyle = '#0b1e2d';
-    ctx.font = 'bold 22px Georgia';
-    ctx.fillText('PAUANINI', w / 2, 929);
+    ctx.font = 'bold 18px "Silkscreen", "Courier New", monospace';
+    ctx.fillText('PAUANINI', w / 2, 928);
   });
 }
 
@@ -255,7 +258,7 @@ function packBackArtwork() {
     }
 
     ctx.fillStyle = '#b4c9d6';
-    ctx.font = 'bold 22px Georgia';
+    ctx.font = 'bold 18px "Silkscreen", "Courier New", monospace';
     ctx.fillText('PAUANINI® ARGENTINA', w / 2, 910);
   });
 }
@@ -297,7 +300,7 @@ function cardBackArtwork() {
     ctx.font = '23px Arial';
     ctx.fillText('ARGENTINA · WCOP 2026', w / 2, h * 0.78);
     ctx.fillStyle = '#c4ab6f';
-    ctx.font = 'bold 24px Georgia';
+    ctx.font = 'bold 19px "Silkscreen", "Courier New", monospace';
     ctx.fillText('PAUANINI', w / 2, h * 0.87);
   });
 }

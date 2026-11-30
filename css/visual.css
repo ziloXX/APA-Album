@@ -2,7 +2,7 @@
 
 .v-experience,
 .v-inspector {
-  font-family: var(--font-body, 'DM Sans', sans-serif);
+  font-family: var(--font-body, 'Chakra Petch', sans-serif);
 }
 
 .v-experience [hidden],
@@ -12,9 +12,10 @@
 
 .v-eyebrow {
   display: inline-block;
-  font-size: 10px;
+  font-family: var(--font-pixel-tag, 'Silkscreen', monospace);
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #9ed8ee;
 }
@@ -43,8 +44,9 @@
   align-items: center;
   gap: 9px;
   color: #b5cbd6;
-  font-size: 10px;
-  letter-spacing: 0.16em;
+  font-family: var(--font-pixel-tag, 'Silkscreen', monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
 }
 
 .v-edition i {
@@ -101,21 +103,22 @@
 }
 
 .v-pack-copy h1 {
-  font-family: var(--font-display, 'Barlow Condensed', sans-serif);
-  font-weight: 600;
-  font-size: clamp(44px, 5vw, 70px);
-  letter-spacing: -0.02em;
-  line-height: 1.02;
+  font-family: var(--font-display, 'Pixelify Sans', monospace);
+  font-weight: 700;
+  font-size: clamp(38px, 4.4vw, 60px);
+  letter-spacing: -0.01em;
+  line-height: 1.05;
   margin: 16px 0 18px;
   color: #f3f4ec;
 }
 
 .v-pack-copy h1 em {
-  font-family: Georgia, serif;
-  font-weight: 400;
-  font-size: 0.82em;
-  color: #c8e8f5;
-  letter-spacing: -0.04em;
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.96em;
+  color: #7cc9ec;
+  letter-spacing: 0;
 }
 
 .v-lead {
@@ -131,7 +134,7 @@
 }
 
 .v-pack-details > span {
-  font: 600 24px/1 var(--font-display, 'Barlow Condensed', sans-serif);
+  font: 700 24px/1 var(--font-display, 'Pixelify Sans', monospace);
   padding: 0 22px;
   color: #dbe6ed;
   border-left: 1px solid rgba(255, 255, 255, 0.12);
@@ -144,8 +147,8 @@
 
 .v-pack-details small {
   display: block;
-  font: 600 9px/1.4 var(--font-body, 'DM Sans', sans-serif);
-  letter-spacing: 0.1em;
+  font: 400 8.5px/1.4 var(--font-pixel-tag, 'Silkscreen', monospace);
+  letter-spacing: 0.04em;
   margin-top: 6px;
   color: #849dab;
 }
@@ -154,7 +157,7 @@
   min-height: 46px;
   padding: 12px 22px;
   border-radius: 6px;
-  font: 600 13px/1.3 var(--font-body, 'DM Sans', sans-serif);
+  font: 600 13px/1.3 var(--font-body, 'Chakra Petch', sans-serif);
   border: 1px solid transparent;
   cursor: pointer;
   transition: transform 0.18s, background 0.18s;
@@ -166,7 +169,7 @@
 
 .v-button:disabled {
   opacity: 0.55;
-  cursor: wait;
+  cursor: not-allowed;
 }
 
 .v-button-gold {
@@ -193,9 +196,33 @@
   gap: 14px;
 }
 
-.v-open span {
+.v-open:not(.v-open--cooldown) > span {
   font-size: 20px;
   line-height: 1;
+}
+
+.v-open.v-open--cooldown {
+  min-width: 268px;
+  opacity: 1;
+  background: rgba(8, 25, 38, 0.92);
+  border-color: rgba(224, 202, 151, 0.36);
+  color: #9cb6c6;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.06);
+  gap: 12px;
+}
+
+.v-open-cooldown-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #9cb6c6;
+}
+
+.v-open-countdown {
+  font-family: var(--font-pixel-tag, 'Silkscreen', monospace);
+  font-size: 13px;
+  color: #ebd39b;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
 }
 
 .v-open-note {
@@ -265,9 +292,10 @@
   background: rgba(6, 22, 34, 0.88);
   border: 1px solid rgba(224, 202, 151, 0.42);
   color: #e6d39f;
-  font-size: 10px;
+  font-family: var(--font-pixel-tag, 'Silkscreen', monospace);
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
@@ -302,15 +330,16 @@
 }
 
 .v-stack-rarity {
+  font-family: var(--font-pixel-tag, 'Silkscreen', monospace);
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #9ed8ee;
 }
 
 .v-stack-name {
-  font: 600 24px/1.05 var(--font-display, 'Barlow Condensed', sans-serif);
+  font: 700 24px/1.05 var(--font-display, 'Pixelify Sans', monospace);
   color: #eef5f8;
   white-space: nowrap;
   overflow: hidden;
@@ -321,9 +350,10 @@
   display: inline-block;
   align-self: flex-start;
   margin-top: 2px;
-  font-size: 9px;
+  font-family: var(--font-pixel-tag, 'Silkscreen', monospace);
+  font-size: 8.5px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   border-radius: 999px;
 }
 
@@ -414,11 +444,11 @@
 
 .v-stage-year {
   position: absolute;
-  font: 700 165px/0.8 var(--font-display, 'Barlow Condensed', sans-serif);
+  font: 700 138px/0.82 var(--font-display, 'Pixelify Sans', monospace);
   color: rgba(165, 203, 208, 0.05);
   right: 18px;
   top: 52px;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.04em;
   pointer-events: none;
 }
 
@@ -462,8 +492,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  font-family: var(--font-pixel-tag, 'Silkscreen', monospace);
   font-size: 9px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.06em;
   color: #7d9dae;
 }
 
@@ -482,8 +513,9 @@
   padding: 14px 28px;
   border-top: 1px solid rgba(177, 204, 216, 0.12);
   color: #7f9bac;
-  font-size: 9px;
-  letter-spacing: 0.15em;
+  font-family: var(--font-pixel-tag, 'Silkscreen', monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
 }
 
 .v-stage-footer > span:first-child {
@@ -491,9 +523,9 @@
 }
 
 .v-stage-footer > span:last-child {
-  font-family: Georgia, serif;
+  font-family: var(--font-pixel-tag, 'Silkscreen', monospace);
   color: #b8c8cf;
-  font-size: 11px;
+  font-size: 9.5px;
 }
 
 .v-pack-fallback {
@@ -521,7 +553,7 @@
 .v-pack-fallback b { font-size: 36px; line-height: 1.2; }
 .v-pack-fallback img { width: 78%; max-height: 175px; object-fit: contain; }
 .v-pack-fallback small { font-size: 7px; margin-top: 8px; }
-.v-pack-fallback strong { color: #0b1e2d; background: #c4ab6f; margin: 8px 0; font: bold 11px Georgia, serif; padding: 3px 12px; border-radius: 3px; }
+.v-pack-fallback strong { color: #0b1e2d; background: #c4ab6f; margin: 8px 0; font: bold 9px var(--font-pixel-tag, 'Silkscreen', monospace); padding: 4px 10px; border-radius: 3px; }
 .v-pack-fallback.is-opening { animation: v-drop 0.5s ease-in forwards; }
 
 @keyframes v-drop {
@@ -543,7 +575,7 @@
 }
 
 .v-results h2 {
-  font: 600 34px/1.1 var(--font-display, 'Barlow Condensed', sans-serif);
+  font: 700 34px/1.1 var(--font-display, 'Pixelify Sans', monospace);
   margin: 6px 0;
   color: #edf3f4;
 }
@@ -632,7 +664,7 @@
   pointer-events: none;
 }
 
-.v-card-back b { font: 700 clamp(36px, 4.5vw, 62px)/1 var(--font-display, 'Barlow Condensed', sans-serif); letter-spacing: 0.06em; margin: 20px 0 8px; }
+.v-card-back b { font: 700 clamp(36px, 4.5vw, 62px)/1 var(--font-display, 'Pixelify Sans', monospace); letter-spacing: 0.06em; margin: 20px 0 8px; }
 .v-card-back > span { color: #cfbc8a; font-size: 12px; margin-bottom: 14px; }
 .v-card-back small { font-size: 8px; letter-spacing: 0.1em; }
 .v-card-back i { position: absolute; bottom: 22px; font-size: 8px; font-style: normal; color: #8da9ba; letter-spacing: 0.12em; }
@@ -692,10 +724,11 @@
 }
 
 .v-rarity-label {
-  font-size: 9px;
+  font-family: var(--font-pixel-tag, 'Silkscreen', monospace);
+  font-size: 8.5px;
   font-weight: 700;
   color: #84a4b7;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -705,7 +738,7 @@
 
 .v-card-caption h3 {
   color: #e8f1f5;
-  font: 600 22px/1.1 var(--font-display, 'Barlow Condensed', sans-serif);
+  font: 700 22px/1.1 var(--font-display, 'Pixelify Sans', monospace);
   margin: 5px 0;
 }
 
@@ -737,7 +770,7 @@
 }
 
 .v-section-heading h2 {
-  font: 600 26px/1.1 var(--font-display, 'Barlow Condensed', sans-serif);
+  font: 700 26px/1.1 var(--font-display, 'Pixelify Sans', monospace);
   color: #dce6e9;
   margin-bottom: 4px;
 }
@@ -788,15 +821,17 @@
 }
 
 .v-finish small {
+  font-family: var(--font-pixel-tag, 'Silkscreen', monospace);
   color: #7d9fb2;
   display: block;
-  font-size: 8px;
-  letter-spacing: 0.12em;
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
   margin-bottom: 4px;
 }
 
 .v-finish strong {
-  font: 600 20px/1.05 var(--font-display, 'Barlow Condensed', sans-serif);
+  font: 700 20px/1.08 var(--font-display, 'Pixelify Sans', monospace);
+  letter-spacing: 0.02em;
   display: block;
 }
 
@@ -886,7 +921,7 @@
 }
 
 .v-inspector-meta h2 {
-  font: 600 44px/1 var(--font-display, 'Barlow Condensed', sans-serif);
+  font: 700 38px/1.08 var(--font-display, 'Pixelify Sans', monospace);
   margin: 14px 0 12px;
   word-break: break-word;
 }
@@ -939,13 +974,6 @@
 @keyframes v-paste {
   40% { transform: translateY(-14px) rotate(-3deg); }
   75% { transform: translateY(4px) scale(0.98); }
-}
-
-.v-app-timer {
-  color: #9eb9c9;
-  text-align: center;
-  padding: 18px;
-  font-size: 14px;
 }
 
 @media (max-width: 1020px) {
@@ -1008,7 +1036,7 @@
     flex-wrap: wrap;
   }
   .v-pack-copy h1 {
-    font-size: 38px;
+    font-size: 34px;
     margin: 10px 0 12px;
   }
   .v-pack-details {

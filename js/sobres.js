@@ -143,29 +143,38 @@ function mountExperience(user, host) {
     },
   });
 
-  const countdown = document.createElement('p');
-  countdown.className = 'v-app-timer';
-  host.append(countdown);
-
   function tick() {
     const button = host.querySelector('.v-open');
+    const note = host.querySelector('.v-open-note');
     const unavailable = !currentCode && !canOpenEnvelope(lastDate);
     experience?.setCanOpen(!unavailable);
 
     if (button && !button.hidden && !experience?.busy) {
       button.disabled = unavailable;
-      button.textContent = unavailable
-        ? 'El próximo sobre te espera'
-        : currentCode
-          ? 'Abrir sobre de regalo ↗'
-          : 'Abrir sobre ↗';
-    }
-    countdown.hidden = !unavailable;
-    if (unavailable) {
-      const time = getTimeUntilNextEnvelope();
-      countdown.textContent = `Próximo sobre en ${[time.hours, time.minutes, time.seconds]
-        .map((n) => String(n).padStart(2, '0'))
-        .join(':')}`;
+      button.classList.toggle('v-open--cooldown', unavailable);
+
+      if (unavailable) {
+        const time = getTimeUntilNextEnvelope();
+        const hhmmss = [time.hours, time.minutes, time.seconds]
+          .map((n) => String(n).padStart(2, '0'))
+          .join(':');
+        const countdownEl = button.querySelector('.v-open-countdown');
+        if (countdownEl) {
+          countdownEl.textContent = hhmmss;
+        } else {
+          button.innerHTML = `<span class="v-open-cooldown-label">Próximo sobre en</span><strong class="v-open-countdown">${hhmmss}</strong>`;
+        }
+        if (note) {
+          note.textContent = 'Podés girar el sobre en 3D o canjear un código de victoria abajo.';
+        }
+      } else {
+        button.innerHTML = currentCode
+          ? 'Abrir sobre de regalo <span>↗</span>'
+          : 'Abrir sobre <span>↗</span>';
+        if (note) {
+          note.textContent = 'Arrastrá el borde superior para cortar o girá el sobre para inspeccionarlo.';
+        }
+      }
     }
   }
   tick();

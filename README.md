@@ -1,7 +1,6 @@
 # APA Álbum 3D — Colección WCOP 2026
 
 [![Abrir App](https://img.shields.io/badge/Abrir%20App-Firebase%20Hosting-0b2333?style=for-the-badge)](https://argentina-album-ar.web.app)
-[![Tests](https://img.shields.io/badge/Tests-22%20passing-1f7a4d?style=for-the-badge)](#-desarrollo-y-pruebas)
 [![Three.js](https://img.shields.io/badge/Three.js-WebGL%203D-111111?style=for-the-badge&logo=three.dot.js&logoColor=white)](https://threejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-dd2c00?style=for-the-badge&logo=firebase&logoColor=white)](https://firebase.google.com/)
@@ -27,21 +26,18 @@
 ## Arquitectura
 
 - **Frontend y escena 3D (`js/visual/`):** JavaScript modular (`ES Modules`) sin frameworks pesados, `Three.js` (`WebGLRenderer` con tone mapping equilibrado e iluminación controlada) y sonido procedural en `js/visual/sound.js`.
-- **Dominio y pruebas (`js/blend.js`, `js/data.js`, `tests/`):** catálogo tipificado de 68 figuritas, probabilidades de apertura, fusión ponderada de la Licuadora e invariantes de sesión y pila 3D verificados con `node --test` y `jsdom`.
+- **Dominio (`js/blend.js`, `js/data.js`):** catálogo tipificado de 68 figuritas, probabilidades de apertura y fusión ponderada de la Licuadora.
 - **Backend (`js/firebase-config.js`, `js/auth.js`, `js/store.js`, `firestore.rules`):** **Firebase Auth** (Google OAuth + Email/Password) y **Cloud Firestore** con transacciones atómicas para sobres diarios/códigos e intercambios.
 
 ---
 
-## Desarrollo, pruebas y despliegue
+## Desarrollo y despliegue
 
 Requiere Node.js 22 o superior. En Windows PowerShell usar `npm.cmd` si la política de scripts está restringida.
 
 ```bash
 # Instalar dependencias
 npm ci
-
-# Ejecutar pruebas automatizadas (22 tests)
-npm test
 
 # Levantar servidor de desarrollo local
 npm run dev
