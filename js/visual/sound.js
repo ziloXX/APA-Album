@@ -12,24 +12,26 @@ export function playSound(kind = 'reveal') {
     context.resume().catch(() => {});
     const now = context.currentTime;
 
-    if (kind === 'tear') {
-      const buffer = context.createBuffer(1, context.sampleRate * 0.35, context.sampleRate);
+    if (kind === 'tear' || kind === 'swipe') {
+      const duration = kind === 'swipe' ? 0.14 : 0.35;
+      const buffer = context.createBuffer(1, Math.floor(context.sampleRate * duration), context.sampleRate);
       const samples = buffer.getChannelData(0);
       for (let i = 0; i < samples.length; i++) {
-        samples[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / samples.length, 2);
+        samples[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / samples.length, kind === 'swipe' ? 1.5 : 2);
       }
       const source = context.createBufferSource();
       source.buffer = buffer;
       const filter = context.createBiquadFilter();
-      filter.type = 'highpass';
-      filter.frequency.value = 1500;
+      filter.type = kind === 'swipe' ? 'bandpass' : 'highpass';
+      filter.frequency.value = kind === 'swipe' ? 900 : 1500;
       const gain = context.createGain();
-      gain.gain.value = 0.08;
+      gain.gain.value = kind === 'swipe' ? 0.045 : 0.08;
       source.connect(filter).connect(gain).connect(context.destination);
       source.start();
     } else {
       const map = {
         gold: [523, 659, 784, 1046],
+        holo: [587, 740, 988],
         paste: [220],
         blend: [440, 554, 659, 880],
         reveal: [659, 880],

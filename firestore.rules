@@ -4,31 +4,32 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId} {
       allow read: if request.auth != null;
-      allow create, update: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null && request.resource.data.clientVersion == 2;
     }
 
     match /usernames/{username} {
       allow read: if true;
-      allow create: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.clientVersion == 2;
     }
 
     match /albums/{userId} {
       allow read: if request.auth != null;
-      allow create, update: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null && request.auth.uid == userId && request.resource.data.clientVersion == 2;
     }
 
     match /inventory/{userId} {
       allow read: if request.auth != null;
-      allow create, update: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null && request.resource.data.clientVersion == 2;
     }
 
     match /redeemed/{userId} {
-      allow read, create, update: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null && request.auth.uid == userId && request.resource.data.clientVersion == 2;
     }
 
     match /trades/{tradeId} {
       allow read: if request.auth != null;
-      allow create, update: if request.auth != null;
+      allow create, update: if request.auth != null && request.resource.data.clientVersion == 2;
     }
   }
 }

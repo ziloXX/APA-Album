@@ -1,10 +1,10 @@
-// Gestión de sesión: auto-login en Modo Demo o Firebase Auth en producción
-import { IS_DEMO_MODE, auth as firebaseAuth, db as firebaseDb } from './firebase-config.js';
-import { ensureDemoSeeded, demoGetCurrentUser, demoOnAuthStateChanged, resetDemoState } from './demo-mode.js';
-import { showToast, setButtonLoading } from './ui-utils.js';
-import { initUserData } from './store.js';
+// Autenticación Firebase: Google OAuth + cuentas APA (usuario y contraseña)
+import { auth as firebaseAuth, db as firebaseDb } from './firebase-config.js';
+import { setButtonLoading } from './ui-utils.js';
+import { getUserData, initUserData } from './store.js';
 
 let currentUser = null;
+let authSequence = 0;
 const authChangeCallbacks = [];
 
 let _authFns = null;
@@ -32,14 +32,43 @@ function notifyUserChange(user) {
   authChangeCallbacks.forEach((cb) => cb(user));
 }
 
-export function isDemoMode() {
-  return IS_DEMO_MODE;
+function deriveOAuthUsername(fbUser) {
+  const base = (fbUser.displayName || fbUser.email?.split('@')[0] || 'Coleccionista').trim();
+  return base.slice(0, 24) || 'Coleccionista';
 }
 
-export function resetDemoSession() {
-  if (!IS_DEMO_MODE) return;
-  resetDemoState();
-  showToast('Demo restablecida al estado inicial', 'info');
+export async function ensureUserProfile(fbUser) {
+  let userData = await getUserData(fbUser.uid);
+  if (!userData) {
+    const username = deriveOAuthUsername(fbUser);
+    await initUserData(fbUser.uid, username);
+    userData = { username };
+  }
+  const username = userData.username || deriveOAuthUsername(fbUser);
+  return {
+    uid: fbUser.uid,
+    username,
+    displayName: username,
+    photoURL: fbUser.photoURL || null,
+  };
+}
+
+async function signInWithGoogle() {
+  const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = await getAuthFns();
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  try {
+    const cred = await signInWithPopup(firebaseAuth, provider);
+    const user = await ensureUserProfile(cred.user);
+    notifyUserChange(user);
+    return user;
+  } catch (err) {
+    if (err.code === 'auth/popup-blocked') {
+      await signInWithRedirect(firebaseAuth, provider);
+      return null;
+    }
+    throw err;
+  }
 }
 
 async function signUp(username, password) {
@@ -55,10 +84,10 @@ async function signUp(username, password) {
   const email = `${userKey}@wcop-album.com`;
   const userCred = await createUserWithEmailAndPassword(firebaseAuth, email, password);
   await updateProfile(userCred.user, { displayName: username });
-  await setDoc(usernameRef, { uid: userCred.user.uid, username });
+  await setDoc(usernameRef, { uid: userCred.user.uid, username, clientVersion: 2 });
   await initUserData(userCred.user.uid, username);
 
-  const user = { uid: userCred.user.uid, username, displayName: username };
+  const user = { uid: userCred.user.uid, username, displayName: username, photoURL: null };
   notifyUserChange(user);
   return user;
 }
@@ -68,8 +97,7 @@ async function signIn(username, password) {
   const { signInWithEmailAndPassword } = await getAuthFns();
   try {
     const cred = await signInWithEmailAndPassword(firebaseAuth, `${userKey}@wcop-album.com`, password);
-    const name = cred.user.displayName || username;
-    const user = { uid: cred.user.uid, username: name, displayName: name };
+    const user = await ensureUserProfile(cred.user);
     notifyUserChange(user);
     return user;
   } catch (err) {
@@ -81,7 +109,6 @@ async function signIn(username, password) {
 }
 
 async function logOut() {
-  if (IS_DEMO_MODE) return;
   const { signOut } = await getAuthFns();
   await signOut(firebaseAuth);
   notifyUserChange(null);
@@ -95,25 +122,43 @@ function getFriendlyAuthError(err) {
       return 'Usuario o contraseña incorrectos';
     case 'WEAK_PASSWORD':
       return 'La contraseña debe tener al menos 6 caracteres';
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'Se cerró la ventana de Google antes de completar el ingreso';
+    case 'auth/operation-not-allowed':
+      return 'El acceso con Google todavía no está habilitado en Firebase Authentication.';
+    case 'auth/unauthorized-domain':
+      return 'Este dominio no está autorizado en Firebase Authentication.';
+    case 'auth/network-request-failed':
+      return 'Error de red al conectar con Firebase. Revisá tu conexión.';
     default:
       return err.message || 'Ocurrió un error al autenticar';
   }
 }
 
 export function initAuth() {
-  if (IS_DEMO_MODE) {
-    ensureDemoSeeded();
-    const visitor = demoGetCurrentUser();
-    notifyUserChange(visitor);
-    demoOnAuthStateChanged(null, (user) => {
-      notifyUserChange(user);
-    });
-    return;
-  }
-
+  const googleBtn = document.getElementById('btn-google-login');
+  const oauthErrEl = document.getElementById('oauth-error');
   const loginForm = document.getElementById('form-login');
   const registerForm = document.getElementById('form-register');
   const logoutBtn = document.getElementById('btn-logout');
+
+  if (googleBtn) {
+    googleBtn.addEventListener('click', async () => {
+      oauthErrEl?.classList.add('hidden');
+      setButtonLoading(googleBtn, true);
+      try {
+        await signInWithGoogle();
+      } catch (err) {
+        if (oauthErrEl) {
+          oauthErrEl.textContent = getFriendlyAuthError(err);
+          oauthErrEl.classList.remove('hidden');
+        }
+      } finally {
+        setButtonLoading(googleBtn, false);
+      }
+    });
+  }
 
   if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
@@ -170,13 +215,34 @@ export function initAuth() {
     logoutBtn.addEventListener('click', () => logOut());
   }
 
-  import('firebase/auth').then(({ onAuthStateChanged }) => {
-    onAuthStateChanged(firebaseAuth, (fbUser) => {
-      if (fbUser) {
-        const name = fbUser.displayName || fbUser.email?.split('@')[0] || 'Coleccionista';
-        notifyUserChange({ uid: fbUser.uid, username: name, displayName: name });
-      } else {
+  getAuthFns().then(({ getRedirectResult, onAuthStateChanged }) => {
+    getRedirectResult(firebaseAuth).catch((err) => {
+      if (oauthErrEl && err?.code) {
+        oauthErrEl.textContent = getFriendlyAuthError(err);
+        oauthErrEl.classList.remove('hidden');
+      }
+    });
+
+    onAuthStateChanged(firebaseAuth, async (fbUser) => {
+      const ownSeq = ++authSequence;
+      if (!fbUser) {
         notifyUserChange(null);
+        return;
+      }
+      try {
+        const user = await ensureUserProfile(fbUser);
+        if (ownSeq === authSequence) notifyUserChange(user);
+      } catch (err) {
+        console.error('Error al inicializar perfil:', err);
+        const fallbackName = deriveOAuthUsername(fbUser);
+        if (ownSeq === authSequence) {
+          notifyUserChange({
+            uid: fbUser.uid,
+            username: fallbackName,
+            displayName: fallbackName,
+            photoURL: fbUser.photoURL || null,
+          });
+        }
       }
     });
   });

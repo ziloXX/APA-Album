@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#061722" />
   <title>APA Álbum 3D — Colección WCOP 2026</title>
-  <meta name="description" content="Álbum digital interactivo de figuritas 3D para la comunidad APA (Three.js, Vite y Firebase). Abrí sobres en 3D, inspeccioná los 5 acabados, intercambiá repetidas y competí en el ranking." />
+  <meta name="description" content="Álbum digital interactivo de figuritas 3D para la comunidad APA (Three.js, Vite y Firebase). Accedé con Google, abrí sobres en 3D, inspeccioná los 5 acabados, tradeá repetidas y competí en el ranking." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,20 +36,16 @@
       </div>
 
       <div class="nav-user">
-        <div id="nav-demo-pill" class="nav-demo-pill hidden">
-          <span class="demo-dot" aria-hidden="true"></span>
-          <span>DEMO</span>
-          <button type="button" id="btn-reset-demo" class="nav-reset-btn" title="Restablecer colección inicial de prueba">Reiniciar</button>
-        </div>
-        <span id="nav-username" class="nav-username">Visitante</span>
+        <img id="nav-user-avatar" class="nav-avatar hidden" alt="" referrerpolicy="no-referrer" />
+        <span id="nav-username" class="nav-username"></span>
         <span id="nav-progress" class="nav-progress-badge">0 / 68</span>
-        <button type="button" id="btn-logout" class="btn btn-sm btn-outline hidden">Salir</button>
+        <button type="button" id="btn-logout" class="btn btn-sm btn-outline">Salir</button>
       </div>
     </div>
   </nav>
 
-  <!-- ====== AUTH PAGE (solo visible cuando Firebase está configurado en prod) ====== -->
-  <section id="page-auth" class="page page-auth hidden">
+  <!-- ====== AUTH PAGE ====== -->
+  <section id="page-auth" class="page page-auth">
     <div class="auth-container">
       <div class="auth-header">
         <img src="./assets/logo.png" alt="Team Argentina" class="auth-logo" />
@@ -57,6 +53,18 @@
         <p class="auth-tagline">Álbum Digital de Figuritas 3D</p>
       </div>
       <div class="auth-card">
+        <button type="button" id="btn-google-login" class="btn btn-lg btn-full btn-google">
+          <svg class="google-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.14H1.02v3.14C3.03 21.17 7.21 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.03 14.03a7.17 7.17 0 0 1 0-4.06V6.83H1.02a12 12 0 0 0 0 10.34l4.01-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.21 0 3.03 2.83 1.02 6.83l4.01 3.14c.98-2.95 3.73-5.22 6.97-5.22Z"/>
+          </svg>
+          <span class="btn-text">Continuar con Google</span>
+          <span class="btn-loader hidden"></span>
+        </button>
+        <p id="oauth-error" class="form-error hidden"></p>
+        <div class="auth-divider"><span>o ingresá con tu cuenta de APA</span></div>
         <div class="auth-tabs">
           <button type="button" class="auth-tab active" data-tab="login">Iniciar Sesión</button>
           <button type="button" class="auth-tab" data-tab="register">Registrarse</button>
@@ -166,12 +174,9 @@
             <span class="v-eyebrow">SOBRE DE REGALO</span>
             <h3 class="redeem-title">Canjear Código de Victoria</h3>
             <p class="redeem-desc">¿Argentina ganó un game en WCOP? Ingresá el código oficial para desbloquear un sobre extra.</p>
-            <p id="redeem-demo-hint" class="redeem-demo-hint hidden">
-              Código de prueba en esta demo: <code>WCOP26</code>
-            </p>
           </div>
           <div class="redeem-input-row">
-            <input type="text" id="redeem-code-input" class="redeem-input" placeholder="Ej: WCOP26" maxlength="20" autocomplete="off" spellcheck="false" />
+            <input type="text" id="redeem-code-input" class="redeem-input" placeholder="Ingresá tu código" maxlength="20" autocomplete="off" spellcheck="false" />
             <button type="button" id="btn-redeem-code" class="btn btn-accent">
               <span class="btn-text">Canjear</span>
               <span class="btn-loader hidden"></span>
@@ -339,7 +344,7 @@
           </button>
         </div>
 
-        <!-- Bloqueo Aduana (solo aplica en Firebase producción) -->
+        <!-- Bloqueo Aduana -->
         <div id="trade-lock-card" class="trade-lock-card hidden">
           <div class="trade-lock-header">
             <h3 class="trade-lock-title">CONTROL PREVENTIVO DE ADUANA</h3>

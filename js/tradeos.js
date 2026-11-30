@@ -1,5 +1,4 @@
 // Centro de Tradeos, Inventario, Licuadora de Repetidas e Historial
-import { IS_DEMO_MODE } from './firebase-config.js';
 import { STICKERS, RARITY_META, getSticker, getStickerImageUrl, getStickerRarity } from './data.js';
 import { getCurrentUser } from './auth.js';
 import {
@@ -203,7 +202,6 @@ function renderAllTrades(trades, myUid) {
       try {
         await cancelTrade(btn.dataset.tradeId);
         showToast('Intercambio cancelado', 'info');
-        if (IS_DEMO_MODE) initTradeos();
       } catch {
         showToast('Error al cancelar intercambio', 'error');
       }
@@ -226,25 +224,19 @@ async function handleAcceptTrade(tradeId) {
   const user = getCurrentUser();
   if (!user) return;
 
-  if (!IS_DEMO_MODE) {
-    const userData = await getUserData(user.uid);
-    if (getAduanaLockStatus(userData?.tradeTimestamps).isLocked) {
-      showToast('Tu cuenta está congelada temporalmente en la aduana', 'error');
-      return;
-    }
+  const userData = await getUserData(user.uid);
+  if (getAduanaLockStatus(userData?.tradeTimestamps).isLocked) {
+    showToast('Tu cuenta está congelada temporalmente en la aduana', 'error');
+    return;
   }
 
   try {
     await acceptTrade(tradeId, user.uid, user.username);
     showToast('¡Intercambio completado! Revisá tu inventario.', 'success');
     playSound('paste');
-    if (IS_DEMO_MODE) {
-      await initTradeos();
-    } else {
-      currentCompletedPage = 1;
-      completedPageCursors = [null];
-      await loadCompletedTradesPage(1);
-    }
+    currentCompletedPage = 1;
+    completedPageCursors = [null];
+    await loadCompletedTradesPage(1);
   } catch (err) {
     showToast(err.message || 'No se pudo aceptar el intercambio', 'error');
   }
@@ -404,12 +396,10 @@ async function submitTrade() {
   const user = getCurrentUser();
   if (!user || selectedOffers.size === 0 || selectedRequests.size === 0) return;
 
-  if (!IS_DEMO_MODE) {
-    const userData = await getUserData(user.uid);
-    if (getAduanaLockStatus(userData?.tradeTimestamps).isLocked) {
-      showToast('Tu cuenta está congelada temporalmente en la aduana', 'error');
-      return;
-    }
+  const userData = await getUserData(user.uid);
+  if (getAduanaLockStatus(userData?.tradeTimestamps).isLocked) {
+    showToast('Tu cuenta está congelada temporalmente en la aduana', 'error');
+    return;
   }
 
   try {
@@ -421,7 +411,6 @@ async function submitTrade() {
     });
     closeModal('trade-modal');
     showToast('¡Oferta publicada en el tablón!', 'success');
-    if (IS_DEMO_MODE) await initTradeos();
   } catch {
     showToast('Error al publicar oferta', 'error');
   }
@@ -449,13 +438,6 @@ async function checkTradeLock() {
   const intercambiosSection = document.querySelector('.intercambios-section');
   const completedTradesSection = document.querySelector('.completed-trades-section');
   if (!lockCard) return;
-
-  if (IS_DEMO_MODE) {
-    lockCard.classList.add('hidden');
-    intercambiosSection?.classList.remove('hidden');
-    completedTradesSection?.classList.remove('hidden');
-    return;
-  }
 
   const userData = await getUserData(user.uid);
   const lockStatus = getAduanaLockStatus(userData?.tradeTimestamps);
@@ -735,8 +717,7 @@ async function handleBlendClick() {
 
     const resultSticker = getSticker(resultId);
     blenderSlots = [null, null, null];
-    if (IS_DEMO_MODE) await initTradeos();
-    else renderBlenderSlots();
+    renderBlenderSlots();
 
     playSound('blend');
     showToast(`¡Fusión exitosa! Obtuviste a ${resultSticker.name}`, 'success');
@@ -777,8 +758,7 @@ function openPrizeChoicePicker(uid) {
         await blendStickersInDb(uid, removeIds, chosen.id);
         blenderSlots = [null, null, null];
         closeModal('sticker-picker-modal');
-        if (IS_DEMO_MODE) await initTradeos();
-        else renderBlenderSlots();
+        renderBlenderSlots();
 
         playSound('gold');
         showToast(`¡Fusión completada! Elegiste a ${chosen.name}`, 'success');

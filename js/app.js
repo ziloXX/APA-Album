@@ -1,14 +1,13 @@
 // Punto de entrada SPA: enrutado de 4 vistas, barra superior e hidratación de estado
-import { IS_DEMO_MODE } from './firebase-config.js';
 import { STICKERS } from './data.js';
-import { initAuth, getCurrentUser, onUserChange, resetDemoSession } from './auth.js';
+import { initAuth, getCurrentUser, onUserChange } from './auth.js';
 import { initAlbum } from './album.js';
 import { initSobres, disposeSobres } from './sobres.js';
 import { initTradeos } from './tradeos.js';
 import { renderLeaderboard } from './leaderboard.js';
 import { getAlbum } from './store.js';
 
-let currentPage = IS_DEMO_MODE ? 'sobres' : 'album';
+let currentPage = 'sobres';
 
 export function showPage(pageName) {
   if (pageName !== 'sobres') disposeSobres();
@@ -57,11 +56,6 @@ function showApp() {
   document.getElementById('page-auth')?.classList.add('hidden');
   document.getElementById('main-nav')?.classList.remove('hidden');
 
-  const demoPill = document.getElementById('nav-demo-pill');
-  const logoutBtn = document.getElementById('btn-logout');
-  if (demoPill) demoPill.classList.toggle('hidden', !IS_DEMO_MODE);
-  if (logoutBtn) logoutBtn.classList.toggle('hidden', IS_DEMO_MODE);
-
   const urlParams = new URLSearchParams(window.location.search);
   showPage(urlParams.has('viewUserId') ? 'album' : currentPage);
   syncNavProgress();
@@ -84,15 +78,6 @@ function initNavigation() {
       }
     });
   });
-
-  const resetBtn = document.getElementById('btn-reset-demo');
-  if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-      resetDemoSession();
-      showPage(currentPage);
-      syncNavProgress();
-    });
-  }
 }
 
 function initAuthTabs() {
@@ -116,7 +101,18 @@ function init() {
   onUserChange((user) => {
     if (user) {
       const nameEl = document.getElementById('nav-username');
+      const avatarEl = document.getElementById('nav-user-avatar');
       if (nameEl) nameEl.textContent = user.username || 'Coleccionista';
+      if (avatarEl) {
+        if (user.photoURL) {
+          avatarEl.src = user.photoURL;
+          avatarEl.alt = user.username || 'Avatar';
+          avatarEl.classList.remove('hidden');
+        } else {
+          avatarEl.removeAttribute('src');
+          avatarEl.classList.add('hidden');
+        }
+      }
       showApp();
     } else {
       showAuth();

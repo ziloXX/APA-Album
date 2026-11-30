@@ -1,5 +1,4 @@
-// Lógica de apertura de sobres 3D, escenarios demo, vitrina de acabados y canje de códigos
-import { IS_DEMO_MODE } from './firebase-config.js';
+// Lógica de apertura de sobres 3D diarios/canjeados, vitrina de acabados y canje de códigos
 import { getRandomStickers, getPackSize, getSticker } from './data.js';
 import { getCurrentUser } from './auth.js';
 import {
@@ -17,7 +16,6 @@ import { mountPackExperience } from './visual/pack-experience.js';
 import { inspectSticker } from './visual/inspector.js';
 
 const VALID_CODES = [
-  'WCOP26',
   'X7K2M',
   'R9P4W',
   'B3N8F',
@@ -40,14 +38,6 @@ const VALID_CODES = [
   'E9W6B',
 ];
 
-const DEMO_SCENARIOS = [
-  { id: 'random', label: 'Sorpresa (probabilidades reales)' },
-  { id: 'finishes', label: 'Muestra de acabados (3)' },
-  { id: 'captains', label: 'Capitanes + Dorado' },
-  { id: 'four', label: 'Sobre Chetado (4 figuritas)' },
-  { id: 'two', label: 'Sobre Fallido (2 figuritas)' },
-];
-
 let experience = null;
 let timer = null;
 let revision = 0;
@@ -63,18 +53,6 @@ export function disposeSobres() {
   experience = null;
 }
 
-function buildScenarioPack(scenarioId) {
-  const presets = {
-    finishes: { ids: [4, 27, 13], type: 'normal' },
-    captains: { ids: [1, 2, 13], type: 'normal' },
-    four: { ids: [6, 1, 27, 13], type: 'chetado' },
-    two: { ids: [48, 64], type: 'fallido' },
-  };
-  if (presets[scenarioId]) return presets[scenarioId];
-  const size = getPackSize();
-  return { ids: getRandomStickers(size.count), type: size.type };
-}
-
 export async function initSobres() {
   disposeSobres();
   const user = getCurrentUser();
@@ -83,9 +61,6 @@ export async function initSobres() {
 
   const host = document.getElementById('envelope-container');
   host.classList.remove('hidden');
-
-  const demoHint = document.getElementById('redeem-demo-hint');
-  if (demoHint) demoHint.classList.toggle('hidden', !IS_DEMO_MODE);
 
   wireFinishesShowcase();
   document.getElementById('btn-redeem-code').onclick = redeemCode;
@@ -118,20 +93,22 @@ function mountExperience(user, host) {
   experience?.dispose();
   clearInterval(timer);
   const ownRevision = revision;
+  const initiallyAvailable = Boolean(currentCode) || canOpenEnvelope(lastDate);
 
   experience = mountPackExperience(host, {
-    repeatable: IS_DEMO_MODE,
-    scenarios: IS_DEMO_MODE ? DEMO_SCENARIOS : null,
-    async draw(scenarioId) {
+    repeatable: false,
+    canOpen: initiallyAvailable,
+    async draw() {
       if (getCurrentUser()?.uid !== user.uid) {
         throw new Error('Tu sesión cambió. Volvé a cargar la página.');
       }
-      const pack = IS_DEMO_MODE ? buildScenarioPack(scenarioId) : buildScenarioPack('random');
-      const result = await claimVisualPack(user.uid, pack.ids, currentCode);
+      const size = getPackSize();
+      const ids = getRandomStickers(size.count);
+      const result = await claimVisualPack(user.uid, ids, currentCode);
       if (ownRevision === revision && getCurrentUser()?.uid === user.uid) {
         lastDate = result.lastEnvelopeDate;
       }
-      return { stickers: result.stickers, type: pack.type };
+      return { stickers: result.stickers, type: size.type };
     },
     async onPaste(receipt) {
       if (getCurrentUser()?.uid !== user.uid) throw new Error('Tu sesión cambió.');
@@ -155,7 +132,7 @@ function mountExperience(user, host) {
       albumBtn.onclick = () => document.querySelector('.nav-link[data-page="album"]')?.click();
       actions.append(albumBtn);
 
-      if (!IS_DEMO_MODE && canOpenEnvelope(lastDate)) {
+      if (canOpenEnvelope(lastDate)) {
         const daily = document.createElement('button');
         daily.type = 'button';
         daily.className = 'v-button v-button-ghost';
@@ -166,8 +143,6 @@ function mountExperience(user, host) {
     },
   });
 
-  if (IS_DEMO_MODE) return;
-
   const countdown = document.createElement('p');
   countdown.className = 'v-app-timer';
   host.append(countdown);
@@ -175,6 +150,8 @@ function mountExperience(user, host) {
   function tick() {
     const button = host.querySelector('.v-open');
     const unavailable = !currentCode && !canOpenEnvelope(lastDate);
+    experience?.setCanOpen(!unavailable);
+
     if (button && !button.hidden && !experience?.busy) {
       button.disabled = unavailable;
       button.textContent = unavailable

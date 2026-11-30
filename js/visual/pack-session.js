@@ -1,4 +1,4 @@
-import { getSticker, getStickerRarity } from '../data.js';
+import { RARITY_META, getSticker, getStickerRarity } from '../data.js';
 
 export function describePack(ids, album = [], inventory = {}) {
   const seen = new Set(album);
@@ -9,6 +9,15 @@ export function describePack(ids, album = [], inventory = {}) {
     const isNew = !seen.has(id);
     seen.add(id);
     return { ...sticker, rarity: getStickerRarity(sticker), isNew, isRepeated: !isNew };
+  });
+}
+
+/** Ordena las figuritas de menor a mayor rareza para dejar la mejor para el final de la pila. */
+export function orderPackForReveal(stickers = []) {
+  return [...stickers].sort((a, b) => {
+    const tierA = RARITY_META[a?.rarity || getStickerRarity(a)]?.tier ?? 1;
+    const tierB = RARITY_META[b?.rarity || getStickerRarity(b)]?.tier ?? 1;
+    return tierA - tierB;
   });
 }
 
